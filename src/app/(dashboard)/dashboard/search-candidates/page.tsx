@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useTableSelection } from "@/hooks/useTableSelection";
+import ProBadge from "@/components/candidate-pro/ProBadge";
 import {
   searchCandidates,
   unlockCandidate,
@@ -1057,7 +1058,10 @@ export default function SearchCandidatesPage() {
                       {initials(c.name)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-bold text-foreground truncate">{c.name}</div>
+                      <div className="text-sm font-bold text-foreground truncate flex items-center gap-1.5">
+                        <span className="truncate">{c.name}</span>
+                        {c.isPro && <ProBadge />}
+                      </div>
                       <div className="text-xs text-muted-foreground truncate">{c.position}</div>
                     </div>
                     {c.isUnlocked ? (
@@ -1125,7 +1129,10 @@ export default function SearchCandidatesPage() {
                       {initials(selected.name)}
                     </div>
                     <div className="min-w-0">
-                      <div className="text-lg font-black text-foreground truncate">{selected.name}</div>
+                      <div className="text-lg font-black text-foreground truncate flex items-center gap-2">
+                        <span className="truncate">{selected.name}</span>
+                        {selected.isPro && <ProBadge />}
+                      </div>
                       <div className="text-sm text-muted-foreground font-medium truncate">{selected.position}</div>
                       <div className="text-xs text-muted-foreground font-medium mt-1">{formatFreshness(selected)}</div>
                     </div>

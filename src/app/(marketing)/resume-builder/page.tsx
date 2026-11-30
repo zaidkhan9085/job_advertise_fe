@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useReactToPrint } from "react-to-print";
 import { toast } from "sonner";
-import { getMyResume, upsertMyResume, getMyCandidateProfile, ApiError } from "@/lib/api";
+import { getMyResume, upsertMyResume, getMyCandidateProfile, getMyCandidateProStatus, ApiError } from "@/lib/api";
 import Editor from "@/components/resume-builder/Editor";
 import Preview from "@/components/resume-builder/Preview";
 import TemplatePicker from "@/components/resume-builder/TemplatePicker";
@@ -61,6 +61,7 @@ const MAX_FIT_SCALE = 1.25;
 export default function ResumeBuilderPage() {
   const [resumeData, setResumeData] = useState<ResumeData>(DEFAULT_RESUME_DATA);
   const [templateId, setTemplateId] = useState<TemplateId>("modern");
+  const [isPro, setIsPro] = useState(false);
 
   const [viewMode, setViewMode] = useState<"edit" | "preview" | "both">("both");
   const [isSaving, setIsSaving] = useState(false);
@@ -159,6 +160,15 @@ export default function ResumeBuilderPage() {
       // if there's no profile yet either.
       await importFromProfile();
     })();
+  }, []);
+
+  // Independent of the saved-resume/import branching above -- runs every
+  // visit regardless of whether a resume already exists, since the Pro
+  // gate below (TemplatePicker) needs to know this either way.
+  useEffect(() => {
+    getMyCandidateProStatus()
+      .then((s) => setIsPro(s.status === "active"))
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -277,6 +287,7 @@ export default function ResumeBuilderPage() {
         <TemplatePicker
           templateId={templateId}
           theme={resumeData.theme}
+          isPro={isPro}
           onSelectTemplate={setTemplateId}
           onSelectPalette={(color) => setResumeData((prev) => ({ ...prev, theme: { ...prev.theme, color } }))}
         />

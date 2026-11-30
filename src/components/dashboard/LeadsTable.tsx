@@ -5,6 +5,7 @@ import { Phone, MessageCircle, Search, Download, Loader2, UserPlus } from "lucid
 import { formatDistanceToNow } from "date-fns";
 import { recordJobInteraction, type JobLead } from "@/lib/api";
 import { buildWaMeUrl } from "@/lib/whatsapp";
+import ProBadge from "@/components/candidate-pro/ProBadge";
 
 const SOURCE_LABEL: Record<JobLead["source"], string> = {
   CANDIDATE: "Applied",
@@ -154,7 +155,10 @@ export default function LeadsTable({
                     />
                   </td>
                   <td className="px-4 py-4">
-                    <div className="font-bold text-foreground">{lead.name}</div>
+                    <div className="font-bold text-foreground flex items-center gap-1.5">
+                      {lead.name}
+                      {lead.isPro && <ProBadge />}
+                    </div>
                     <div className="text-xs text-muted-foreground">
                       {[lead.phone, lead.location].filter(Boolean).join(" · ")}
                     </div>

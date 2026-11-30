@@ -1088,6 +1088,7 @@ export interface JobLead {
   qualification: string;
   experienceYears: number | null;
   isFresher: boolean;
+  isPro: boolean;
   resumeLink: string;
 }
 
@@ -1321,6 +1322,8 @@ export interface MyCandidateProfile {
   jobLocationId: string | null;
   jobLocation: JobLocationRef | null;
   status: "PENDING" | "APPROVED" | "REJECTED";
+  // null or in the past = not a Candidate Pro member. See /dashboard/candidate-pro.
+  proExpiresAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -1446,6 +1449,112 @@ export function updateCandidateProfile(payload: MyCandidateProfilePayload) {
   });
 }
 
+// --- Candidate Pro ---
+// A candidate rates the app on the Play/App Store, uploads a screenshot as
+// proof, an admin reviews it, and approval grants 365 days of Pro status
+// (CandidateProfile.proExpiresAt). See /dashboard/candidate-pro.
+export type CandidateProStatus = "not_submitted" | "pending" | "active" | "expired" | "rejected" | "revoked";
+
+export interface MyCandidateProStatus {
+  status: CandidateProStatus;
+  proExpiresAt: string | null;
+  submittedAt: string | null;
+  // Only populated when status === "rejected" -- the admin's reason.
+  note: string | null;
+  // Ready-to-use URL (JWT already embedded as a query param, same pattern
+  // as MyCandidateProfile.resumeUrl) -- null until a screenshot's ever been
+  // submitted. Put straight into an <img src>.
+  screenshotUrl: string | null;
+}
+
+export function getMyCandidateProStatus() {
+  return apiFetch<MyCandidateProStatus>("/api/candidate/pro/status");
+}
+
+export function submitCandidateProClaim(screenshot: File) {
+  const form = new FormData();
+  form.append("proProof", screenshot);
+  return apiFetch<{ message: string; status: string }>("/api/candidate/pro/submit", {
+    method: "POST",
+    body: form,
+  });
+}
+
+export interface CandidateProListRow {
+  id: number;
+  fullName: string | null;
+  email: string;
+  phone: string | null;
+  joinedAt: string;
+  screenshotUploaded: boolean;
+  reviewStatus: "PENDING" | "APPROVED" | "REJECTED" | null;
+  submittedAt: string | null;
+  proExpiresAt: string | null;
+  computedStatus: CandidateProStatus;
+}
+
+export function getCandidateProReviews(params: { search?: string; status?: string; page?: number; limit?: number } = {}) {
+  const query = buildQuery(params);
+  return apiFetch<{ data: CandidateProListRow[]; meta: PaginatedMeta }>(`/api/admin/candidate-pro${query}`);
+}
+
+export interface CandidateProStats {
+  totalCandidates: number;
+  totalSubmitted: number;
+  pending: number;
+  active: number;
+  expired: number;
+  revoked: number;
+}
+
+export function getCandidateProStats() {
+  return apiFetch<CandidateProStats>("/api/admin/candidate-pro/stats");
+}
+
+export interface CandidateProDetail {
+  id: number;
+  fullName: string | null;
+  email: string;
+  phone: string | null;
+  joinedAt: string;
+  review: {
+    id: string;
+    screenshotUrl: string;
+    status: "PENDING" | "APPROVED" | "REJECTED";
+    submittedAt: string;
+    decidedAt: string | null;
+    decidedByAdminId: number | null;
+    note: string | null;
+    revokedAt: string | null;
+  } | null;
+  proExpiresAt: string | null;
+  computedStatus: CandidateProStatus;
+}
+
+export function getCandidateProDetail(userId: number) {
+  return apiFetch<CandidateProDetail>(`/api/admin/candidate-pro/${userId}`);
+}
+
+export function approveCandidatePro(userId: number) {
+  return apiFetch<{ message: string; proExpiresAt: string }>(`/api/admin/candidate-pro/${userId}/approve`, {
+    method: "POST",
+  });
+}
+
+export function rejectCandidatePro(userId: number, note: string) {
+  return apiFetch<{ message: string }>(`/api/admin/candidate-pro/${userId}/reject`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ note }),
+  });
+}
+
+export function revokeCandidatePro(userId: number) {
+  return apiFetch<{ message: string }>(`/api/admin/candidate-pro/${userId}/revoke`, {
+    method: "POST",
+  });
+}
+
 // --- Employer: credits ---
 export interface CreditsSummary {
   creditsTotal: number;
@@ -1557,6 +1666,9 @@ export interface ATSCandidate {
   region: Region | null;
   hasResume: boolean;
   resumeUpdatedAt: string | null;
+  // Not PII -- always present regardless of unlock state (same tier as
+  // name/hasResume). See /dashboard/candidate-pro.
+  isPro: boolean;
   isUnlocked: boolean;
   isResumeUnlocked: boolean;
   whatsapp: string | null;

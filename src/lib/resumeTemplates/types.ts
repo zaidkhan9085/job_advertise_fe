@@ -108,16 +108,22 @@ export interface TemplateMeta {
   // often just marketing). Modern/Gulf CV/Europass are still single-column
   // and text-based (no tables, no multi-column), just not zero-risk.
   atsSafe: boolean;
+  // Candidate Pro perk -- gates *selecting* this template in TemplatePicker,
+  // never rendering it. A resume already saved on one of these (from before
+  // this shipped, or if the candidate's Pro status later lapses) must keep
+  // rendering/downloading exactly as before, so nothing outside the picker
+  // itself ever reads this flag.
+  proOnly: boolean;
 }
 
 export const TEMPLATES: TemplateMeta[] = [
-  { id: "ats-safe", label: "ATS-Safe", description: "Plain black-and-white, built to parse cleanly in applicant tracking systems.", atsSafe: true },
-  { id: "modern", label: "Modern", description: "Clean single-column layout with a color accent you pick.", atsSafe: false },
-  { id: "gulf-cv", label: "Gulf CV", description: "Adds nationality, date of birth, and a Gulf vs. other-experience split for Middle East applications.", atsSafe: false },
-  { id: "europass", label: "Europass", description: "EU-standard layout with CEFR-rated language skills (A1-C2).", atsSafe: false },
-  { id: "bio-data", label: "Bio-Data", description: "Formal Indian application letter format with a bordered work-experience table.", atsSafe: false },
-  { id: "sidebar", label: "Sidebar", description: "Two-column layout with a colored sidebar for contact, skills, and languages.", atsSafe: false },
-  { id: "minimalist", label: "Minimalist", description: "Restrained and editorial -- light type, thin rules, no icons or color blocks.", atsSafe: false },
-  { id: "executive", label: "Executive", description: "Traditional serif format for senior roles, centered header with a double rule.", atsSafe: false },
-  { id: "timeline", label: "Timeline", description: "Like Modern, but experience and education are plotted on a vertical timeline.", atsSafe: false },
+  { id: "ats-safe", label: "ATS-Safe", description: "Plain black-and-white, built to parse cleanly in applicant tracking systems.", atsSafe: true, proOnly: false },
+  { id: "modern", label: "Modern", description: "Clean single-column layout with a color accent you pick.", atsSafe: false, proOnly: false },
+  { id: "gulf-cv", label: "Gulf CV", description: "Adds nationality, date of birth, and a Gulf vs. other-experience split for Middle East applications.", atsSafe: false, proOnly: false },
+  { id: "europass", label: "Europass", description: "EU-standard layout with CEFR-rated language skills (A1-C2).", atsSafe: false, proOnly: false },
+  { id: "bio-data", label: "Bio-Data", description: "Formal Indian application letter format with a bordered work-experience table.", atsSafe: false, proOnly: false },
+  { id: "sidebar", label: "Sidebar", description: "Two-column layout with a colored sidebar for contact, skills, and languages.", atsSafe: false, proOnly: true },
+  { id: "minimalist", label: "Minimalist", description: "Restrained and editorial -- light type, thin rules, no icons or color blocks.", atsSafe: false, proOnly: false },
+  { id: "executive", label: "Executive", description: "Traditional serif format for senior roles, centered header with a double rule.", atsSafe: false, proOnly: true },
+  { id: "timeline", label: "Timeline", description: "Like Modern, but experience and education are plotted on a vertical timeline.", atsSafe: false, proOnly: true },
 ];
