@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, type ReactNode } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -41,6 +41,7 @@ import {
 } from "@/lib/api";
 import StatCard from "@/components/dashboard/StatCard";
 import StarRatingInput from "@/components/common/StarRatingInput";
+import ProBadge from "@/components/candidate-pro/ProBadge";
 import { computeProfileCompleteness } from "@/lib/profileCompleteness";
 
 function OverviewHeader({
@@ -49,17 +50,24 @@ function OverviewHeader({
   actionHref,
   actionLabel,
   actionIcon: ActionIcon,
+  badge,
 }: {
   title: string;
   subtitle: string;
   actionHref: string;
   actionLabel: string;
   actionIcon: typeof Briefcase;
+  // Optional, additive -- only the candidate Overview passes this (its Pro
+  // badge), admin/employer callers are unaffected.
+  badge?: ReactNode;
 }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{title}</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-2">
+          {title}
+          {badge}
+        </h1>
         <p className="text-muted-foreground mt-1">{subtitle}</p>
       </div>
       <Link
@@ -428,6 +436,7 @@ function CandidateOverview() {
         actionHref="/jobs"
         actionLabel="Browse Jobs"
         actionIcon={Search}
+        badge={proStatus === "active" ? <ProBadge /> : undefined}
       />
 
       {error && <div className="bg-red-50 text-red-800 text-sm p-4 rounded-2xl border border-red-100">{error}</div>}
