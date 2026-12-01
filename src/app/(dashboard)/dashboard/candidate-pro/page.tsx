@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { toast } from "sonner";
-import { Crown, ExternalLink, Upload, CheckCircle2, Clock, XCircle, ShieldCheck, Sparkles, Target } from "lucide-react";
+import { Crown, ExternalLink, Upload, X, Check, CheckCircle2, Clock, XCircle, ShieldCheck, Sparkles, Target } from "lucide-react";
 import { getMyCandidateProStatus, submitCandidateProClaim, ApiError, type MyCandidateProStatus } from "@/lib/api";
 import { compressForScan } from "@/lib/compressImage";
 import { buttonClass } from "@/lib/ui";
@@ -34,6 +34,7 @@ export default function CandidateProPage() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -57,8 +58,16 @@ export default function CandidateProPage() {
   };
 
   const handleFileChange = (selected: File | null) => {
+    setPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return selected ? URL.createObjectURL(selected) : null;
+    });
     setFile(selected);
-    setPreview(selected ? URL.createObjectURL(selected) : null);
+  };
+
+  const handleRemoveFile = () => {
+    handleFileChange(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   const handleSubmit = async () => {
@@ -93,7 +102,7 @@ export default function CandidateProPage() {
           <Crown className="w-7 h-7 text-amber-600" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Candidate Pro</h1>
-        <p className="text-muted-foreground mt-1">One year of Pro. Five benefits. Just one review.</p>
+        <p className="text-muted-foreground mt-1">One simple step gets you a year of Pro.</p>
       </div>
 
       <div className="bg-white rounded-2xl border border-border/60 shadow-[var(--shadow-card)] p-6">
@@ -141,41 +150,76 @@ export default function CandidateProPage() {
             </div>
           )}
 
-          <div>
-            <p className="text-sm font-semibold text-foreground mb-2">Step 1: Rate the app</p>
-            <button
-              type="button"
-              onClick={handleOpenStore}
-              className={buttonClass({ variant: hasOpenedStore ? "outline" : "primary" })}
+          {/* Both steps shown together from the start, not revealed one at a
+              time -- a short, all-at-once checklist reads as an easy couple
+              of taps rather than a multi-stage wizard. The numbered/checked
+              circle is the only thing that changes as each step is done. */}
+          <div className="flex items-start gap-3">
+            <div
+              className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold mt-0.5 ${
+                hasOpenedStore ? "bg-emerald-100 text-emerald-700" : "bg-brand-blue-muted text-brand-blue"
+              }`}
             >
-              <ExternalLink className="w-4 h-4" /> Open Play Store &amp; leave a review
-            </button>
+              {hasOpenedStore ? <Check className="w-3.5 h-3.5" /> : "1"}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-foreground mb-2">Open our Play Store page</p>
+              <button
+                type="button"
+                onClick={handleOpenStore}
+                className={buttonClass({ variant: hasOpenedStore ? "outline" : "primary" })}
+              >
+                <ExternalLink className="w-4 h-4" /> Open Play Store
+              </button>
+            </div>
           </div>
 
-          {hasOpenedStore && (
-            <div className="animate-in fade-in duration-300">
-              <p className="text-sm font-semibold text-foreground mb-2">Step 2: Upload a screenshot of your review</p>
-              <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border rounded-2xl p-6 cursor-pointer hover:border-brand-blue/40 transition-colors">
-                {preview ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- a transient local object URL, not a remote image Next's optimizer should handle
-                  <img src={preview} alt="Screenshot preview" className="max-h-56 rounded-lg" />
-                ) : (
-                  <>
-                    <Upload className="w-6 h-6 text-muted-foreground" />
-                    <span className="text-sm text-muted-foreground">Tap to choose a screenshot</span>
-                  </>
-                )}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
-                />
-              </label>
+          <div className="flex items-start gap-3">
+            <div
+              className={`shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold mt-0.5 ${
+                file ? "bg-emerald-100 text-emerald-700" : "bg-brand-blue-muted text-brand-blue"
+              }`}
+            >
+              {file ? <Check className="w-3.5 h-3.5" /> : "2"}
             </div>
-          )}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-foreground mb-2">Upload a screenshot</p>
+              {preview ? (
+                <div className="relative inline-block">
+                  <button type="button" onClick={() => fileInputRef.current?.click()} title="Choose a different screenshot">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a transient local object URL, not a remote image Next's optimizer should handle */}
+                    <img src={preview} alt="Screenshot preview" className="max-h-56 rounded-xl border border-border/60" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleRemoveFile}
+                    title="Remove screenshot"
+                    className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-foreground text-background flex items-center justify-center shadow-md hover:bg-rose-600"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border rounded-2xl p-6 hover:border-brand-blue/40 transition-colors"
+                >
+                  <Upload className="w-6 h-6 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">Tap to choose a screenshot</span>
+                </button>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => handleFileChange(e.target.files?.[0] ?? null)}
+              />
+            </div>
+          </div>
 
-          {hasOpenedStore && file && (
+          {file && (
             <button
               type="button"
               onClick={handleSubmit}
