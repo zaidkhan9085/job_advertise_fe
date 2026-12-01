@@ -39,6 +39,7 @@ import {
   type ParsedResumeData,
 } from "@/lib/api";
 import ComingSoon from "@/components/dashboard/ComingSoon";
+import ProBadge from "@/components/candidate-pro/ProBadge";
 import PhoneInput from "@/components/common/PhoneInput";
 import CityAutocomplete, { toLocationValue, type LocationValue } from "@/components/common/CityAutocomplete";
 import TagListInput from "@/components/dashboard/TagListInput";
@@ -110,6 +111,7 @@ export default function MyProfilePage() {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [proExpiresAt, setProExpiresAt] = useState<string | null>(null);
   const [resumeUrl, setResumeUrl] = useState<string | null>(null);
   const [isUploadingResume, setIsUploadingResume] = useState(false);
   const [isParsingResume, setIsParsingResume] = useState(false);
@@ -143,6 +145,7 @@ export default function MyProfilePage() {
         setCertifications(profile.certifications ?? []);
         setProjects(profile.projects ?? []);
         setResumeUrl(profile.resumeUrl ?? null);
+        setProExpiresAt(profile.proExpiresAt ?? null);
         if (profile.profileImage) setPhotoPreview(resolveImageUrl(profile.profileImage));
       } else {
         // No CandidateProfile row yet (fresh candidate) -- prefill what
@@ -393,7 +396,10 @@ export default function MyProfilePage() {
     <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in duration-500 pb-20">
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-foreground tracking-tight">My Profile</h1>
+          <h1 className="text-2xl font-black text-foreground tracking-tight flex items-center gap-2">
+            My Profile
+            {proExpiresAt && new Date(proExpiresAt) > new Date() && <ProBadge />}
+          </h1>
           <p className="text-muted-foreground mt-1 text-sm font-medium">
             Employers screen candidates by this information before opening a resume.
           </p>

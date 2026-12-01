@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { X, Check, LayoutGrid } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { X, Check, LayoutGrid, Crown } from "lucide-react";
 import TemplateRenderer from "@/lib/resumeTemplates/TemplateRenderer";
 import { SAMPLE_SECTIONS } from "@/lib/resumeTemplates/sampleData";
 import {
@@ -59,15 +61,31 @@ const THUMB_SCALE = 0.6;
 export default function TemplatePicker({
   templateId,
   theme,
+  isPro,
   onSelectTemplate,
   onSelectPalette,
 }: {
   templateId: TemplateId;
   theme: ResumeTheme;
+  isPro: boolean;
   onSelectTemplate: (id: TemplateId) => void;
   onSelectPalette: (color: string) => void;
 }) {
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const router = useRouter();
+
+  // Gates *selecting* a Pro-only template -- never called for rendering, so
+  // an already-saved resume on one of these keeps working even if the
+  // candidate later lapses out of Pro.
+  const handlePick = (t: (typeof TEMPLATES)[number]) => {
+    if (t.proOnly && !isPro) {
+      toast.error(`${t.label} is a Candidate Pro template.`, {
+        action: { label: "Get Pro", onClick: () => router.push("/dashboard/candidate-pro") },
+      });
+      return;
+    }
+    onSelectTemplate(t.id);
+  };
 
   return (
     <div className="space-y-2 lg:space-y-3">
@@ -98,10 +116,12 @@ export default function TemplatePicker({
         {TEMPLATES.map((t) => (
           <button
             key={t.id}
-            onClick={() => onSelectTemplate(t.id)}
+            onClick={() => handlePick(t)}
             className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[11px] font-black uppercase tracking-wider transition-all shrink-0 ${
               templateId === t.id
                 ? "bg-brand-gradient text-white shadow-md shadow-brand-blue/25"
+                : t.proOnly && !isPro
+                ? "bg-slate-100 text-slate-400 hover:bg-slate-200"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200"
             }`}
           >
@@ -109,6 +129,11 @@ export default function TemplatePicker({
             {t.atsSafe && (
               <span className={`text-[8px] px-1.5 py-0.5 rounded-full font-black tracking-wider ${templateId === t.id ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-700"}`}>
                 ATS
+              </span>
+            )}
+            {t.proOnly && (
+              <span className={`flex items-center gap-0.5 text-[8px] px-1.5 py-0.5 rounded-full font-black tracking-wider ${templateId === t.id ? "bg-white/20 text-white" : "bg-amber-100 text-amber-700"}`}>
+                <Crown className="w-2 h-2" /> PRO
               </span>
             )}
           </button>
@@ -158,11 +183,15 @@ export default function TemplatePicker({
                 <button
                   key={t.id}
                   onClick={() => {
-                    onSelectTemplate(t.id);
+                    handlePick(t);
                     setGalleryOpen(false);
                   }}
                   className={`flex-1 basis-[200px] max-w-[260px] flex flex-col items-center text-left rounded-xl p-3 border transition-all ${
-                    templateId === t.id ? "bg-brand-blue/5 border-brand-blue/20" : "bg-slate-50/60 border-transparent hover:bg-slate-100/80"
+                    templateId === t.id
+                      ? "bg-brand-blue/5 border-brand-blue/20"
+                      : t.proOnly && !isPro
+                      ? "bg-slate-50/60 border-transparent hover:bg-slate-100/80 opacity-60"
+                      : "bg-slate-50/60 border-transparent hover:bg-slate-100/80"
                   }`}
                 >
                   <Thumbnail
@@ -179,6 +208,11 @@ export default function TemplatePicker({
                       {t.atsSafe && (
                         <span className="text-[8px] font-black uppercase tracking-wider text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
                           ATS-Safe
+                        </span>
+                      )}
+                      {t.proOnly && (
+                        <span className="flex items-center gap-0.5 text-[8px] font-black uppercase tracking-wider text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">
+                          <Crown className="w-2 h-2" /> Pro
                         </span>
                       )}
                       {templateId === t.id && (

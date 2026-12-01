@@ -17,6 +17,8 @@ import {
   Flag,
   PlayCircle,
   UserCircle2,
+  Crown,
+  ArrowRight,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -27,6 +29,7 @@ import {
   getJobLeads,
   getMyResume,
   getMyCandidateProfile,
+  getMyCandidateProStatus,
   getMyTestimonial,
   submitMyTestimonial,
   getReports,
@@ -34,6 +37,7 @@ import {
   type AdminStats,
   type JobPost,
   type Testimonial,
+  type CandidateProStatus,
 } from "@/lib/api";
 import StatCard from "@/components/dashboard/StatCard";
 import StarRatingInput from "@/components/common/StarRatingInput";
@@ -352,22 +356,60 @@ function TestimonialCard() {
   );
 }
 
+// A dismissible-by-outcome growth nudge -- hidden once the candidate is an
+// active Pro (nothing left to claim), shown with a different, lower-key
+// line while a submission is pending review (still worth a glance, just
+// not the same hard sell). Rejected/expired/revoked candidates see the
+// same banner as never-submitted ones -- they can always try again.
+function CandidateProBanner({ status }: { status: CandidateProStatus | null }) {
+  if (status === null || status === "active") return null;
+
+  const isPending = status === "pending";
+
+  return (
+    <Link
+      href="/dashboard/candidate-pro"
+      className="flex items-center justify-between gap-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-5 hover:border-amber-300 hover:shadow-md transition-all group"
+    >
+      <div className="flex items-center gap-4">
+        <div className="w-11 h-11 rounded-2xl bg-amber-400/20 flex items-center justify-center shrink-0">
+          <Crown className="w-5 h-5 text-amber-600" />
+        </div>
+        <div>
+          <p className="font-bold text-foreground">
+            {isPending ? "Your Candidate Pro review is on its way" : "Get Candidate Pro — free for a year"}
+          </p>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {isPending
+              ? "We're reviewing your submission. We'll let you know once it's decided."
+              : "Rate the app, upload a screenshot, and get a year of Pro -- a badge recruiters see, priority placement in search, and premium resume templates."}
+          </p>
+        </div>
+      </div>
+      <ArrowRight className="w-5 h-5 text-amber-600 shrink-0 group-hover:translate-x-1 transition-transform" />
+    </Link>
+  );
+}
+
 function CandidateOverview() {
   const [applicationCount, setApplicationCount] = useState<number | null>(null);
   const [completeness, setCompleteness] = useState<number | null>(null);
   const [hasResume, setHasResume] = useState<boolean | null>(null);
+  const [proStatus, setProStatus] = useState<CandidateProStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
-      const [applicationsRes, profileRes, resumeRes] = await Promise.all([
+      const [applicationsRes, profileRes, resumeRes, proRes] = await Promise.all([
         getMyApplications(),
         getMyCandidateProfile(),
         getMyResume(),
+        getMyCandidateProStatus(),
       ]);
       setApplicationCount(applicationsRes.count);
       setCompleteness(computeProfileCompleteness(profileRes).completeness);
       setHasResume(!!resumeRes);
+      setProStatus(proRes.status);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Failed to load your activity.");
     }
@@ -389,6 +431,8 @@ function CandidateOverview() {
       />
 
       {error && <div className="bg-red-50 text-red-800 text-sm p-4 rounded-2xl border border-red-100">{error}</div>}
+
+      <CandidateProBanner status={proStatus} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
