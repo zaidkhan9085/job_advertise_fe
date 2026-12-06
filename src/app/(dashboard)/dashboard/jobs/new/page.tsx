@@ -688,7 +688,7 @@ export default function PostJobPage() {
             </button>
             <Link
               href="/dashboard/jobs"
-              className={buttonClass({ variant: "outline", size: "hero", fullWidth: true }, "sm:w-auto uppercase tracking-widest text-xs")}
+              className={buttonClass({ variant: "outline", size: "hero", fullWidth: true }, "sm:w-auto")}
             >
               Cancel
             </Link>
