@@ -273,20 +273,6 @@ h3.text-brand-blue {
        horizontal scroller (dashboard tables, story rails) uses its own
        overflow-x-auto container and is unaffected by this. */
     overflow-x: hidden;
-    /* The Android app wraps this site in a WebView whose own "pull to
-       refresh" fires off the page's natural rubber-band bounce at the very
-       top/bottom of the document (reported: scroll down somewhere other
-       than the main screen, then scroll back up, and the whole app
-       reloads). Suppressing the vertical overscroll/bounce here is the
-       standard, wrapper-agnostic fix -- it stops the bounce the WebView's
-       pull-to-refresh is reacting to, with no visible effect in a normal
-       desktop/mobile browser (only touch-bounce platforms like iOS Safari
-       and Android Chrome/WebView ever show that bounce in the first
-       place). If the refresh still happens after this ships, it's coming
-       from the wrapper app's own native pull-to-refresh feature instead,
-       which isn't something this codebase can turn off.
-       https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior */
-    overscroll-behavior-y: contain;
   }
 
   body {
@@ -294,7 +280,6 @@ h3.text-brand-blue {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
-    overscroll-behavior-y: contain;
   }
 
   /* Chrome/Edge paint a light-blue fill behind autofilled inputs (visible
