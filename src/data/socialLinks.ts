@@ -16,5 +16,7 @@ export const socialLinks = [
 // (utils/sendEmail.js), which is a separate, still-needed concern.
 export const contactLinks = {
   whatsapp: "https://chat.whatsapp.com/HGSAQokMgiqBEZJL5S67LD",
-  androidApp: "https://play.google.com/store/apps/details?id=co.median.android.lpmaorp",
+  // The real, live thejobs4u Android app (replacing an old placeholder/test
+  // package id this pointed at before).
+  androidApp: "https://play.google.com/store/apps/details?id=com.thejobs4u.app",
 };

@@ -22,16 +22,15 @@ import AppleIcon from "@/components/icons/AppleIcon";
 
 // Same static-fallback-then-live-fetch pattern Footer.tsx already uses for
 // these admin-editable links -- avoids a client-side fetch waterfall flash
-// of nothing before the real values load, at the one-time cost of a flash
-// of the static WhatsApp default before any admin-set app links appear.
-const INITIAL_APP_LINKS = { whatsapp: contactLinks.whatsapp, androidApp: "", iosApp: "" };
+// of nothing before the real values load.
+const INITIAL_APP_LINKS = { whatsapp: contactLinks.whatsapp, androidApp: contactLinks.androidApp, iosApp: "" };
 
 // Phone-only quick-access row (WhatsApp, Android/iOS app) -- the client
 // specifically asked for this to match the sister site's mobile header.
-// Android/iOS have no real app yet, so until an admin sets a real Play
-// Store/App Store link in Settings, clicking either tells the visitor
-// it's coming rather than opening a dead/placeholder link; WhatsApp
-// already has a real community link and always opens it.
+// The Android app is real and live now (contactLinks.androidApp); iOS has
+// no app yet, so until an admin sets a real App Store link in Settings,
+// clicking it tells the visitor it's coming rather than opening a dead/
+// placeholder link. WhatsApp always opens its real community link.
 function MobileAppLinks() {
   const [links, setLinks] = useState<Pick<SocialLinks, "whatsapp" | "androidApp" | "iosApp">>(INITIAL_APP_LINKS);
 

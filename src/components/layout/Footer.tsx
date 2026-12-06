@@ -8,6 +8,7 @@ import { socialLinks as staticSocialLinks, contactLinks } from "@/data/socialLin
 import { SHORT_TERM_JOBS_HREF } from "@/data/navigation";
 import { getSocialLinks, type SocialLinks } from "@/lib/api";
 import Logo from "@/components/common/Logo";
+import PlayStoreBadge from "@/components/common/PlayStoreBadge";
 
 // A client-side fetch (same pattern every other dynamic value on this site
 // already uses, e.g. the /pricing page) rather than fetching inside the
@@ -31,7 +32,7 @@ const INITIAL_SOCIAL_LINKS: SocialLinks = {
   linkedin: staticSocialLinks.find((s) => s.label === "LinkedIn")?.href ?? "",
   youtube: staticSocialLinks.find((s) => s.label === "YouTube")?.href ?? "",
   whatsapp: contactLinks.whatsapp,
-  androidApp: "",
+  androidApp: contactLinks.androidApp,
   iosApp: "",
 };
 
@@ -147,6 +148,7 @@ export default function Footer() {
             <p className="text-white/70 text-[15px] leading-relaxed max-w-sm font-medium">
               The premier platform for international career opportunities. We connect skilled professionals with verified employers across the Gulf, Europe, and Asia.
             </p>
+            <PlayStoreBadge href={socialLinks.androidApp} />
           </div>
 
           {/* Links Grid */}
